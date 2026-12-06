@@ -131,11 +131,15 @@ test("candidatures : dates et lignes lues sur Wikipédia", () => {
 |}
 == Candidatures retirées ==
 * [[Clémentine Autain]] ([[L'Après]]), députée. Elle la retire le 11 juillet 2026.
+* [[François Ruffin]] ([[Debout (parti politique)|D!]]), député. Il la retire le {{date|21/11/2026}}.
+* [[Karim Bouamrane]] ({{Abréviation discrète|FHuF|La France humaine et forte}}), maire. Il la retire le {{date|03/12/2026}}.
 == Notes ==`;
   assert.deepEqual(lireCandidatures(wiki).slice(1).map((r) => r.slice(0, 4)), [
     ["déclaré", "Teddy Riner", "Sans étiquette", "2026-11-09"],
     ["pressenti", "Christine Lagarde", "Divers droite", ""],
     ["retiré", "Clémentine Autain", "L'Après", "2026-07-11"],
+    ["retiré", "François Ruffin", "D!", "2026-11-21"],
+    ["retiré", "Karim Bouamrane", "La France humaine et forte", "2026-12-03"],
   ]);
   const j = JSON.parse(lire("data/declarations.json"));
   const M = ctx.construireModele({ onglets: { ...snap.onglets, ...j.onglets } });

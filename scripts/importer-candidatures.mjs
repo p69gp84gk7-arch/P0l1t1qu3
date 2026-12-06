@@ -21,6 +21,7 @@ export function texteSimple(s) {
     .replace(/\{\{\s*[Dd]ate\s*\|([^}]*)\}\}/g, (m, d) => d.split("|").join(" "))
     .replace(/\{\{\s*Circonscription fr\s*\|\s*(\d+)\s*\|([^}]*)\}\}/g, (m, n, d) => `${n}${n === "1" ? "re" : "e"} circonscription (${d.trim()})`)
     .replace(/\{\{\s*(?:1er|1re|\d+e)\s*\}\}/g, (m) => m.replace(/[{}\s]/g, ""))
+    .replace(/\{\{\s*Abréviation(?: discrète)?\s*\|[^|}]*\|([^|}]*)[^}]*\}\}/gi, "$1")
     .replace(/\{\{[^{}]*\}\}/g, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1")
     .replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/'{2,}/g, "").replace(/----/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -45,6 +46,19 @@ function dateDans(zone) {
   if (m) return `${m[2]}-${deux(MOIS.indexOf(m[1].toLowerCase()) + 1)}`;
   m = zone.match(/début (\d{4})/);
   return m ? m[1] : "";
+}
+
+/** Contenu de la parenthèse qui ouvre le texte, en sautant les liens [[…]] et modèles {{…}} qui en contiennent d'autres. */
+export function entreParentheses(s) {
+  if (!/^\(/.test(s)) return "";
+  let prof = 0;
+  for (let i = 1; i < s.length; i++) {
+    const deux = s.slice(i, i + 2);
+    if (deux === "[[" || deux === "{{") { prof++; i++; continue; }
+    if (deux === "]]" || deux === "}}") { prof--; i++; continue; }
+    if (s[i] === ")" && prof === 0) return s.slice(1, i);
+  }
+  return "";
 }
 
 function section(wikicode, titre) {
@@ -75,9 +89,10 @@ export function lireCandidatures(wikicode) {
   lignes.push(...lignesTableau(section(t, "Candidats déclarés"), "déclaré"));
   lignes.push(...lignesTableau(section(t, "Candidats pressentis"), "pressenti"));
   for (const l of section(t, "Candidatures retirées").split("\n").filter((x) => x.startsWith("*"))) {
-    const m = l.match(/^\*\s*\[\[([^\]|]+)(?:\|[^\]]*)?\]\]\s*(?:\(([^)]*\]\][^)]*|[^)]*)\))?/);
+    const m = l.match(/^\*\s*\[\[([^\]|]+)(?:\|[^\]]*)?\]\]\s*/);
     if (!m) continue;
-    lignes.push(["retiré", m[1].trim(), texteSimple(m[2] || ""), dateDeclaration(l.slice(l.search(/retire/))), texteSimple(l.replace(/^\*\s*/, "")).slice(0, 300), lienWiki(m[1].trim())]);
+    const parti = entreParentheses(l.slice(m[0].length));
+    lignes.push(["retiré", m[1].trim(), texteSimple(parti), dateDeclaration(l.slice(l.search(/retire/))), texteSimple(l.replace(/^\*\s*/, "")).slice(0, 300), lienWiki(m[1].trim())]);
   }
   return lignes;
 }
