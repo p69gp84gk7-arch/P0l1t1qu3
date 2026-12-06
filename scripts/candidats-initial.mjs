@@ -93,7 +93,7 @@ const PERSONNES = [
   ["tondelier", "Marine Tondelier", "2027:tondelier", "Les Écologistes",
     "Conseillère municipale d’opposition à Hénin-Beaumont, ville dirigée par le RN, depuis 2014, elle devient secrétaire nationale d’Europe Écologie Les Verts (rebaptisé Les Écologistes) en décembre 2022. Figure du Nouveau Front populaire en 2024, elle est désignée candidate par Les Écologistes le 21 septembre 2026, après l’abandon de la primaire de la gauche unitaire."],
   ["ruffin", "François Ruffin", "2027:ruffin", "Debout !",
-    "Journaliste, fondateur du journal Fakir à Amiens et réalisateur du documentaire « Merci patron ! » (César 2017), il est élu député de la Somme en 2017 avec La France insoumise, dont il s’éloigne en 2024. Il annonce sa candidature le 1er avril 2025 et préside depuis 2025 son mouvement, Debout !"],
+    "Journaliste, fondateur du journal Fakir à Amiens et réalisateur du documentaire « Merci patron ! » (César 2017), il est élu député de la Somme en 2017 avec La France insoumise, dont il s’éloigne en 2024. Il annonce sa candidature le 1er avril 2025 et préside depuis 2025 son mouvement, Debout ! Il retire sa candidature le 21 novembre 2026."],
   ["polony", "Natacha Polony", "2027:polony", "Sans étiquette (souverainiste)",
     "Journaliste et essayiste, longtemps à la tête de la rédaction de l’hebdomadaire Marianne, elle défend une ligne souverainiste et républicaine. Elle annonce sa candidature le 14 octobre 2026 sur France Inter, soutenue notamment par le Mouvement républicain et citoyen et par Jean-Pierre Chevènement."],
   ["riner", "Teddy Riner", "2027:riner", "Sans étiquette",
@@ -101,13 +101,13 @@ const PERSONNES = [
   ["lagarde", "Christine Lagarde", "2027:lagarde", "Divers droite (non déclarée)",
     "Avocate, ancienne présidente du cabinet Baker McKenzie, ministre du Commerce extérieur puis de l’Économie sous Nicolas Sarkozy, directrice générale du FMI de 2011 à 2019, elle préside la Banque centrale européenne depuis 2019. Pressentie mais pas candidate déclarée, elle est testée par Cluster17 en novembre 2026."],
   ["villepin", "Dominique de Villepin", "2027:villepin", "La France humaniste",
-    "Diplomate, secrétaire général de l’Élysée sous Jacques Chirac, ministre des Affaires étrangères connu pour son discours à l’ONU contre la guerre d’Irak en 2003, puis Premier ministre de 2005 à 2007. Président d’honneur de La France humaniste, fondée en 2025, il est pressenti mais pas déclaré."],
+    "Diplomate, secrétaire général de l’Élysée sous Jacques Chirac, ministre des Affaires étrangères connu pour son discours à l’ONU contre la guerre d’Irak en 2003, puis Premier ministre de 2005 à 2007. Président d’honneur de La France humaniste, fondée en 2025, il annonce sa candidature le 20 novembre 2026."],
   ["hollande", "François Hollande", "2027:hollande", "Parti socialiste",
     "Premier secrétaire du PS de 1997 à 2008, il est élu président de la République en 2012 et renonce à se représenter en 2017. Redevenu député de la Corrèze en 2024, il est pressenti mais pas candidat déclaré ; la primaire socialiste a désigné Raphaël Glucksmann en octobre 2026."],
   ["bertrand", "Xavier Bertrand", "2027:bertrand", "Nous France / Les Républicains",
     "Ancien ministre de la Santé puis du Travail sous Jacques Chirac et Nicolas Sarkozy, président de la région Hauts-de-France depuis 2016. Il a annoncé sa candidature dès février 2024."],
-  ["bouamrane", "Karim Bouamrane", "2027:bouamrane", "Parti socialiste",
-    "Maire socialiste de Saint-Ouen-sur-Seine depuis 2020 et vice-président du département de la Seine-Saint-Denis, il annonce sa candidature le 9 juin 2026 sur France Inter."],
+  ["bouamrane", "Karim Bouamrane", "2027:bouamrane", "Parti socialiste (La France humaine et forte)",
+    "Maire socialiste de Saint-Ouen-sur-Seine depuis 2020 et vice-président du département de la Seine-Saint-Denis, il annonce sa candidature le 9 juin 2026 sur France Inter, puis la retire le 3 décembre 2026 pour soutenir Raphaël Glucksmann."],
 ];
 
 // [clé, début, fin, fonction]
@@ -249,6 +249,7 @@ export const LIGNES_CARRIERES = [
   ["ruffin", "2016", "2016", "Réalise le documentaire « Merci patron ! » (César du meilleur documentaire 2017)"],
   ["ruffin", "2017", "", "Député de la Somme"],
   ["ruffin", "2025", "", "Président de Debout !"],
+  ["ruffin", "2026", "2026", "Retire sa candidature (21 novembre 2026)"],
   ["polony", "", "", "Journaliste (Le Figaro, Europe 1…) et essayiste"],
   ["polony", "", "", "Directrice de la rédaction de l’hebdomadaire Marianne à partir de 2018"],
   ["polony", "2026", "2026", "Annonce sa candidature (14 octobre 2026)"],
@@ -266,6 +267,7 @@ export const LIGNES_CARRIERES = [
   ["villepin", "2004", "2005", "Ministre de l’Intérieur"],
   ["villepin", "2005", "2007", "Premier ministre"],
   ["villepin", "2025", "", "Président d’honneur de La France humaniste"],
+  ["villepin", "2026", "2026", "Annonce sa candidature (20 novembre 2026)"],
   ["hollande", "1997", "2008", "Premier secrétaire du Parti socialiste"],
   ["hollande", "2001", "2008", "Maire de Tulle"],
   ["hollande", "2008", "2012", "Président du conseil général de la Corrèze"],
@@ -281,6 +283,7 @@ export const LIGNES_CARRIERES = [
   ["bouamrane", "1995", "2014", "Conseiller municipal de Saint-Ouen"],
   ["bouamrane", "2020", "", "Maire de Saint-Ouen-sur-Seine"],
   ["bouamrane", "2021", "", "Vice-président du conseil départemental de la Seine-Saint-Denis"],
+  ["bouamrane", "2026", "2026", "Candidat du 9 juin au 3 décembre 2026, puis soutien de Raphaël Glucksmann"],
 ];
 
 // [clé, année, élection, tour, score en %, résultat]
