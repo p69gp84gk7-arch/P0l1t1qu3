@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { categorieScrutin, titreCourt, premierSignataire, auteurScrutin, lignesScrutin, cleTitre } from "../scripts/importer-scrutins.mjs";
+import { categorieScrutin, titreCourt, titreCensure, premierSignataire, auteurScrutin, lignesScrutin, cleTitre } from "../scripts/importer-scrutins.mjs";
 import { resumerTonalite, mediaDepuisUrl, nettoyerTitre, urlTonalite } from "../scripts/importer-tonalite.mjs";
 import { lireCandidatures, dateDeclaration, texteSimple } from "../scripts/importer-candidatures.mjs";
 
@@ -145,4 +145,13 @@ test("candidatures : dates et lignes lues sur Wikipédia", () => {
   const M = ctx.construireModele({ onglets: { ...snap.onglets, ...j.onglets } });
   assert.ok(M.DECLARATIONS.filter((d) => d.statut === "déclaré").length >= 20);
   assert.ok(M.DECLARATIONS.some((d) => d.nom === "Teddy Riner" && d.date === "2026-11-09"));
+});
+
+test("scrutins : une motion de censure dit sur quel texte porte le 49.3", () => {
+  assert.equal(titreCensure("la motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par M. Boris Vallaud et 59 députés.",
+    "Engagement de la responsabilité du Gouvernement sur le vote, en nouvelle lecture, de la première partie du projet de loi de financement de la sécurité sociale pour 2027 de M. le Premier ministre"),
+    "Motion de censure contre le 49.3 sur la première partie du projet de loi de financement de la sécurité sociale pour 2027");
+  // motion « spontanée » (article 49, alinéa 2) : pas de texte, on garde l'objet
+  assert.equal(titreCensure("la motion de censure déposée en application de l'article 49, alinéa 2, de la Constitution par Mme X.", ""), "Motion de censure spontanée (article 49.2)");
+  assert.equal(titreCensure("la motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par Mme X.", null), "Motion de censure contre un 49.3");
 });

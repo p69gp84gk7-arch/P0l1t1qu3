@@ -49,6 +49,19 @@ export function titreCourt(objet) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
+/** Titre d'une motion de censure : le texte visé, d'après le dossier (« Engagement de la responsabilité du Gouvernement
+ *  sur le vote de … de M. le Premier ministre ») ; à défaut, l'objet du vote. */
+export function titreCensure(objet, dossier) {
+  const d = sansEspaces(dossier).replace(/\s+de M(?:me|\.)? (?:le|la) Premi(?:er|ère) ministre\.?$/i, "");
+  const m = d.match(/^Engagement de la responsabilité du Gouvernement sur (?:le vote,? (?:en [^,]+, )?)?(?:de |du |des |d['’])?(.*)$/i);
+  if (m && m[1]) return "Motion de censure contre le 49.3 sur " + m[1].replace(/^(la|le|les) /i, (x) => x.toLowerCase());
+  if (d && !/^(Motion de censure|Déclaration)/i.test(d)) return "Motion de censure : " + d;
+  // sans texte nommé : le type de motion, d'après l'article de la Constitution cité dans l'objet
+  if (/49, alinéa 3/i.test(objet)) return "Motion de censure contre un 49.3";
+  if (/49, alinéa 2/i.test(objet)) return "Motion de censure spontanée (article 49.2)";
+  return titreCourt(objet);
+}
+
 /** Premier signataire nommé dans l'objet (« déposée par M. X, Mme Y… », « de Mme Z »). */
 export function premierSignataire(objet) {
   const m = sansEspaces(objet).match(/(?:\bpar|\bde) (MM\.|M\.|Mmes|Mme) ([A-ZÀ-Ý][^,()]*?)(?:,| et |\s+\(|\s+(?:tendant|visant|relative?|portant|en application|sur|à|au|aux|des|de la|du|de l['’])\s|\.|$)/);
@@ -123,7 +136,9 @@ export function lignesScrutin(s, ctx) {
   const type = { MOC: "motion de censure", SPS: "scrutin solennel" }[s.typeVote && s.typeVote.codeTypeVote] || "scrutin ordinaire";
   const sort = /adopt/i.test(s.sort && s.sort.code) ? "adopté" : "rejeté";
   // Une motion de censure ne compte que les voix « pour » (majorité absolue des députés).
-  const ligne = [+s.numero, s.dateScrutin, type, cat, titreCourt(s.objet && s.objet.libelle), sansEspaces(s.objet && s.objet.libelle),
+  const dossierLibelle = s.objet && s.objet.dossierLegislatif && s.objet.dossierLegislatif.libelle;
+  const titre = cat === "censure" ? titreCensure(s.objet && s.objet.libelle, dossierLibelle) : titreCourt(s.objet && s.objet.libelle);
+  const ligne = [+s.numero, s.dateScrutin, type, cat, titre, sansEspaces(s.objet && s.objet.libelle),
     auteur, groupe, sort, nombre(dc.pour), nombre(dc.contre), nombre(dc.abstentions), nombre(s.syntheseVote && s.syntheseVote.nombreVotants),
     `https://www.assemblee-nationale.fr/dyn/${LEGISLATURE}/scrutins/${s.numero}`, dref ? `https://www.assemblee-nationale.fr/dyn/${LEGISLATURE}/dossiers/${dref}` : ""];
   const groupes = liste(s.ventilationVotes && s.ventilationVotes.organe && s.ventilationVotes.organe.groupes && s.ventilationVotes.organe.groupes.groupe)
