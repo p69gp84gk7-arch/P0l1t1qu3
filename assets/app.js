@@ -360,6 +360,9 @@ function votesFiltres(){
     &&(!VF.auteur||(VF.auteur==="Gouvernement"||VF.auteur==="Sénat"?v.auteur===VF.auteur:v.ag===VF.auteur))
     &&(!q||sansAcc(v.titre+" "+v.auteur).includes(q)));
 }
+// Pour une motion de censure, seules les voix « pour » sont comptées : un groupe la soutient si la majorité de ses
+// députés l'a votée, sinon il ne la vote pas (l'open data indique « pour » par défaut pour tous les groupes).
+const posGroupe=(v,g)=>v.cat==="censure"?(g.pour>=g.m/2?"pour":"contre"):g.pos;
 const sansAcc=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 function renderVotes(){
   const box=document.getElementById("votesBox");
@@ -375,7 +378,7 @@ function renderVotes(){
     <h3 style="font-size:1rem;margin:12px 0 4px">Comment vote chaque groupe</h3><p class="hint" id="vBilanTxt" style="margin:0 0 6px"></p>
     <div class="scroll"><table id="vBilan"></table></div>
     <h3 style="font-size:1rem;margin:16px 0 4px">Les votes, du plus récent au plus ancien</h3>
-    <div class="vkey"><span><b style="background:var(--up)"></b>pour</span><span><b style="background:var(--down)"></b>contre</span><span><b style="background:var(--muted)"></b>abstention</span><span>Les chiffres sont des nombres de députés.</span></div>
+    <div class="vkey"><span><b style="background:var(--up)"></b>pour</span><span><b style="background:var(--down)"></b>contre</span><span><b style="background:var(--muted)"></b>abstention</span><span>Les chiffres sont des nombres de députés. Motions de censure : voix pour la censure sur l’effectif du groupe, en vert si la majorité du groupe l’a votée.</span></div>
     <div id="vList"></div>`;
   const cat=document.getElementById("vCat");
   VCAT.forEach(([k,lab])=>{const b=el("button",{class:"chip","aria-pressed":String(VF.cat===k)},lab);b.onclick=()=>{VF.cat=k;VF.n=15;[...cat.children].forEach(c=>c.setAttribute("aria-pressed",String(c===b)));listeVotes();};cat.appendChild(b);});
@@ -384,8 +387,8 @@ function renderVotes(){
   function listeVotes(){
     const L=votesFiltres();
     // bilan par groupe sur les votes filtrés
-    const B={};L.forEach(v=>v.g.forEach(g=>{const b=B[g.s]=B[g.s]||{pour:0,contre:0,abstention:0,avec:0,n:0};if(B[g.s][g.pos]!==undefined)b[g.pos]++;b.n++;
-      const gagne=v.sort==="adopté"?"pour":"contre";if(g.pos===gagne)b.avec++;}));
+    const B={};L.forEach(v=>v.g.forEach(g=>{const b=B[g.s]=B[g.s]||{pour:0,contre:0,abstention:0,avec:0,n:0},pos=posGroupe(v,g);if(b[pos]!==undefined)b[pos]++;b.n++;
+      const gagne=v.sort==="adopté"?"pour":"contre";if(pos===gagne)b.avec++;}));
     const gs=Object.keys(B).sort((x,y)=>(ordre[x]??99)-(ordre[y]??99));
     document.getElementById("vBilanTxt").textContent=L.length?`Sur les ${L.length} vote${L.length>1?"s":""} sélectionné${L.length>1?"s":""} : nombre de fois où la majorité du groupe a voté pour, contre ou s’est abstenue, et part des votes où le groupe était du côté du résultat final.`:"Aucun vote ne correspond.";
     document.getElementById("vBilan").innerHTML=L.length?`<thead><tr><th>Groupe</th><th>Pour</th><th>Contre</th><th>Abst.</th><th>Du côté du résultat</th></tr></thead><tbody>${gs.map(s=>{const b=B[s];
@@ -399,7 +402,9 @@ function renderVotes(){
         <div class="by">${v.cat==="censure"||v.cat==="motion"||v.cat==="demande"?"Déposée par":v.cat==="declaration"?"Présentée par":"Proposé par"} : ${auteur}</div>
         <div class="tot" aria-hidden="true"><span style="width:${v.pour/tot*100}%;background:var(--up)"></span><span style="width:${v.contre/tot*100}%;background:var(--down)"></span><span style="width:${v.abst/tot*100}%;background:var(--muted)"></span></div>
         <div class="totl">${v.cat==="censure"?`${v.pour} voix pour la censure (289 nécessaires)`:`${v.pour} pour · ${v.contre} contre · ${v.abst} abstention${v.abst>1?"s":""}`}</div>
-        <div class="vg">${gs.map(g=>`<span class="${g.pos}" title="${g.pour} pour, ${g.contre} contre, ${g.abst} abstention(s), ${g.nv} non-votant(s), sur ${g.m} députés">${esc(g.s)} ${VPOS[g.pos]||"—"}</span>`).join("")}</div>
+        <div class="vg">${gs.map(g=>v.cat==="censure"
+          ?`<span class="${g.pour>=g.m/2?"pour":"abstention"}" title="${g.pour} voix pour la censure sur ${g.m} députés">${esc(g.s)} ${g.pour}/${g.m}</span>`
+          :`<span class="${g.pos}" title="${g.pour} pour, ${g.contre} contre, ${g.abst} abstention(s), ${g.nv} non-votant(s), sur ${g.m} députés">${esc(g.s)} ${VPOS[g.pos]||"—"}</span>`).join("")}</div>
         <details><summary>Détail par groupe et texte voté</summary><p>${esc(v.objet)}</p>
           <div class="scroll"><table><thead><tr><th>Groupe</th><th>Pour</th><th>Contre</th><th>Abst.</th><th>N’ont pas voté</th><th>Membres</th></tr></thead><tbody>${gs.map(g=>`<tr><td>${esc(g.s)}</td><td>${g.pour}</td><td>${g.contre}</td><td>${g.abst}</td><td>${g.m-g.pour-g.contre-g.abst}</td><td>${g.m}</td></tr>`).join("")}</tbody></table></div>
           <p class="dt"><a href="${esc(v.lien)}" target="_blank" rel="noopener">Le scrutin n° ${v.n} sur le site de l’Assemblée</a>${v.dossier?` · <a href="${esc(v.dossier)}" target="_blank" rel="noopener">le dossier du texte</a>`:""}</p></details></article>`;}).join("")
