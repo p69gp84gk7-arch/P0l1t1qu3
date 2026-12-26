@@ -103,8 +103,8 @@ footer{color:var(--muted);font-size:.85rem;padding:10px 0 40px}
 footer li{margin-bottom:4px}
 
 .zoombar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
-#citPer .chip[aria-pressed="false"],#citMet .chip[aria-pressed="false"],#citBloc .chip[aria-pressed="false"],#mfilters .chip[aria-pressed="false"],#anDates .chip[aria-pressed="false"],#coalChips .chip[aria-pressed="false"]{opacity:1}
-#citPer .chip[aria-pressed="true"],#citMet .chip[aria-pressed="true"],#citBloc .chip[aria-pressed="true"],.zoombar .chip[aria-pressed="true"],#mfilters .chip[aria-pressed="true"],#anDates .chip[aria-pressed="true"],#coalChips .chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+#citPer .chip[aria-pressed="false"],#citMet .chip[aria-pressed="false"],#citBloc .chip[aria-pressed="false"],#pmMes .chip[aria-pressed="false"],#pmType .chip[aria-pressed="false"],#pmTon .chip[aria-pressed="false"],#mfilters .chip[aria-pressed="false"],#anDates .chip[aria-pressed="false"],#coalChips .chip[aria-pressed="false"]{opacity:1}
+#citPer .chip[aria-pressed="true"],#citMet .chip[aria-pressed="true"],#citBloc .chip[aria-pressed="true"],#pmMes .chip[aria-pressed="true"],#pmType .chip[aria-pressed="true"],#pmTon .chip[aria-pressed="true"],.zoombar .chip[aria-pressed="true"],#mfilters .chip[aria-pressed="true"],#anDates .chip[aria-pressed="true"],#coalChips .chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .range{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:.85rem;color:var(--muted);margin-top:10px}
 .range input{width:100%;accent-color:var(--accent)}
 .hint{font-size:.8rem;color:var(--muted);margin:.4rem 0 0}
@@ -248,6 +248,18 @@ h2.sec{font-size:1.3rem;margin:30px 0 4px}
 .tex .tneg li{border-left-color:var(--down)}
 .tex .tpos li{border-left-color:var(--up)}
 .tex li small{display:block;color:var(--muted);font-size:.78rem}
+/* présence dans les médias */
+.pm-h{font-size:1.02rem;margin:22px 0 6px}
+.pm-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.pm-k div{background:var(--soft);border-radius:8px;padding:9px 12px}
+.pm-k b{display:block;font:700 1.45rem "Schibsted Grotesk",sans-serif;line-height:1.1}
+.pm-k small{color:var(--muted);font-size:.78rem}
+.pm-l{list-style:none;margin:8px 0 0;padding:0}
+.pm-l li{background:var(--soft);border-radius:8px;padding:7px 10px;margin-top:6px;font-size:.9rem;border-left:4px solid var(--line);overflow-wrap:anywhere}
+.pm-l li.pm-neg{border-left-color:var(--down)}
+.pm-l li.pm-pos{border-left-color:var(--up)}
+.pm-l li small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.pm-l li.pm-plus{background:none;border:0;padding:4px 0}
 /* organigramme du pouvoir */
 .org-top{display:flex;justify-content:center}
 .org-top .org-b{max-width:340px}

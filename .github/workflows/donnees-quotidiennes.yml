@@ -1,7 +1,7 @@
-# Chaque jour : votes de l'Assemblée nationale (open data officiel) et tonalité de la presse (GDELT).
-# Les fichiers data/scrutins.json et data/tonalite.json sont enregistrés dans le dépôt ; le script Apps Script
+# Chaque jour : votes de l'Assemblée nationale (open data officiel), articles et passages des candidats dans les médias.
+# data/medias/ est lu directement par l'app. Les fichiers data/scrutins.json et data/tonalite.json sont enregistrés dans le dépôt ; le script Apps Script
 # du Google Sheet les recopie dans le classeur à sa mise à jour suivante (toutes les 6 heures).
-name: Données quotidiennes (Assemblée, tonalité de la presse)
+name: Données quotidiennes (Assemblée, médias)
 on:
   schedule:
     - cron: "17 4 * * *"
@@ -37,21 +37,22 @@ jobs:
       - name: Liste des candidatures (Wikipédia)
         continue-on-error: true
         run: node scripts/importer-candidatures.mjs "" data/declarations.json
-      - name: Tonalité de la presse (GDELT)
-        # une panne de GDELT ne doit pas bloquer les votes de l'Assemblée
+      - name: Candidats dans les médias (articles, passages, ton de la presse)
+        # une panne de GDELT ou de l'annuaire de podcasts ne doit pas bloquer les votes de l'Assemblée
         continue-on-error: true
         timeout-minutes: 25
         env:
-          TONALITE_BUDGET_MIN: "18"
-        run: node scripts/importer-tonalite.mjs data/snapshot.json data/tonalite.json
+          MEDIAS_BUDGET_MIN: "15"
+        run: node scripts/importer-medias.mjs data
       - name: Enregistrer
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/scrutins.json data/declarations.json
           if [ -f data/tonalite.json ]; then git add data/tonalite.json; fi
+          if [ -d data/medias ]; then git add data/medias; fi
           if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
-          git commit -m "Données du $(date -u +%F) : votes de l'Assemblée et tonalité de la presse"
+          git commit -m "Données du $(date -u +%F) : votes de l'Assemblée et médias"
           git push
           # un push fait par le jeton du dépôt ne relance pas les autres workflows : on republie le site à la main
           gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"

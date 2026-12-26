@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { categorieScrutin, titreCourt, titreCensure, premierSignataire, auteurScrutin, lignesScrutin, cleTitre } from "../scripts/importer-scrutins.mjs";
-import { resumerTonalite, mediaDepuisUrl, nettoyerTitre, urlTonalite } from "../scripts/importer-tonalite.mjs";
 import { lireCandidatures, dateDeclaration, texteSimple } from "../scripts/importer-candidatures.mjs";
 
 const racine = new URL("../", import.meta.url);
@@ -64,19 +63,7 @@ test("scrutins : fichier quotidien lu par l'application", () => {
   for (const v of M.SCRUTINS.slice(0, 20)) assert.ok(v.g.length >= 10, `${v.n} : positions des groupes`);
 });
 
-test("tonalité : résumé d'une réponse GDELT", () => {
-  const r = resumerTonalite({ tonechart: [
-    { bin: -5, count: 3, toparts: [{ url: "https://www.lemonde.fr/a", title: "Titre  très négatif , vraiment" }] },
-    { bin: -1, count: 4, toparts: [] }, { bin: 0, count: 2, toparts: [] },
-    { bin: 3, count: 1, toparts: [{ url: "https://m.lefigaro.fr/b", title: "Bonne nouvelle" }] },
-  ] });
-  assert.equal(r.articles, 10); assert.equal(r.negatifs, 3); assert.equal(r.positifs, 1); assert.equal(r.neutres, 6);
-  assert.equal(r.ton, -1.6); // (-15 - 4 + 0 + 3) / 10
-  assert.equal(r.exNeg[0].titre, "Titre très négatif, vraiment"); assert.equal(r.exNeg[0].media, "lemonde.fr");
-  assert.equal(r.exPos[0].media, "lefigaro.fr");
-  assert.equal(mediaDepuisUrl("https://amp.bfmtv.com/x"), "bfmtv.com");
-  assert.equal(nettoyerTitre("Macron  : la fin"), "Macron : la fin");
-  assert.match(urlTonalite("Marine Le Pen"), /query=%22Marine%20Le%20Pen%22%20sourcelang%3Afrench&mode=tonechart/);
+test("tonalité : onglets lus par l'app", () => {
   const M = ctx.construireModele({ onglets: { ...snap.onglets,
     tonalite: [["personnalite", "periode_debut", "periode_fin", "articles", "negatifs", "neutres", "positifs", "ton_moyen", "mis_a_jour"], ["X Y", "2026-10-08", "2026-11-07", "10", "3", "6", "1", "-1.4", "2026-11-07"]],
     tonalite_articles: [["personnalite", "sens", "ton", "titre", "media", "lien"], ["X Y", "négatif", "-5", "T", "lemonde.fr", "https://www.lemonde.fr/a"]] } });

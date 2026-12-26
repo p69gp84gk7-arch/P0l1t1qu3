@@ -11,11 +11,12 @@ Wikipédia ──(toutes les 6 h)──▶ Google Sheet ──(API JSON Apps Scr
                  modifications à la main  │                    secours hors ligne : data/snapshot.json
                                           │
 open data de l'Assemblée, GDELT, Wikipédia ──(GitHub, chaque jour)──▶ data/scrutins.json, data/tonalite.json, data/declarations.json
+GDELT, journaux, podcasts ──(GitHub, chaque jour)──▶ data/medias/ (lu directement par l'application)
 ```
 
 Les votes de l’Assemblée et le ton de la presse sont préparés chaque jour par une tâche GitHub
-(`.github/workflows/donnees-quotidiennes.yml`) : l’open data de l’Assemblée pèse 200 Mo décompressé et GDELT
-limite le nombre de requêtes, ce que le script du classeur ne peut pas absorber. Le script recopie ensuite les
+(`.github/workflows/donnees-quotidiennes.yml`) : l’open data de l’Assemblée pèse 200 Mo décompressé et les
+fichiers de GDELT environ 1 Go par jour, ce que le script du classeur ne peut pas absorber. Le script recopie ensuite les
 deux fichiers dans le classeur ; l’application prend la version la plus récente entre le classeur et ces fichiers.
 
 - Classeur : [Présidentielles 2017-2027 – données](https://docs.google.com/spreadsheets/d/1eobPJfulibdFjZgAsjSOJRuLU1cHX7nXv119nVJF0Ak/edit) (privé ; l’onglet LISEZ-MOI décrit chaque onglet).
@@ -116,6 +117,11 @@ Sur téléphone, « Ajouter à l’écran d’accueil » installe l’applicatio
   Actions du dépôt, bouton *Run workflow* pour la lancer tout de suite) ; le script recopie ses fichiers dans le
   classeur à chaque mise à jour, ou tout de suite par le menu **Sondages > Recopier les votes de l’Assemblée et la
   tonalité de la presse**. Ces onglets sont réécrits à chaque fois : ne pas les modifier à la main.
+- **Passages et articles des candidats** (onglet Citations de l’application, fichiers `data/medias/`) : rien à faire, la même
+  tâche les complète chaque matin. Un fichier par candidat : `passages` = [date, émission, chaîne, titre, lien, « invité » ou
+  « sujet »], `articles` = [date, titre, média, lien, ton, autres médias ayant le même titre]. Pour suivre une personne de plus,
+  l’ajouter à `PERSONNES` dans `scripts/importer-medias.mjs`. Ne sont pas lus, parce qu’ils refusent les robots : Google
+  Actualités, le baromètre de l’INA (un lien y mène depuis l’application) et les flux de L’Humanité et de Valeurs actuelles.
 - **Liste des candidatures 2027** (onglet `declarations` : déclarés, pressentis, retirés) : rien à faire, elle est
   relue chaque jour dans l’article Wikipédia « Candidatures à l’élection présidentielle française de 2027 ».
 - **Nouvelle personnalité dans les sondages** : le script l’ajoute à `candidats` avec `affiche = non`. Pour l’afficher,
@@ -157,7 +163,8 @@ npm test    # tests du parseur Wikipédia et de la conversion des onglets
 | `scripts/justice-initial.mjs` | affaires judiciaires des candidats et de leurs partis (situation au 27 octobre 2026, sources par affaire) |
 | `scripts/patrimoine-initial.mjs` | patrimoine déclaré des candidats 2017 et 2022 (sources et méthode dans le fichier) |
 | `scripts/importer-scrutins.mjs` | votes de l’Assemblée : open data officiel → `data/scrutins.json` (lancé chaque jour par GitHub) |
-| `scripts/importer-tonalite.mjs` | ton des articles qui citent chaque personnalité (GDELT) → `data/tonalite.json` (chaque jour) |
+| `scripts/importer-medias.mjs` | articles et passages télé/radio des candidats → `data/medias/`, et ton de la presse sur 30 jours → `data/medias/tonalite.json` (copie pour le classeur : `data/tonalite.json`), chaque jour |
+| `scripts/gdelt.mjs` | lecture des fichiers ouverts de GDELT (presse en ligne, un fichier par quart d’heure) |
 | `scripts/importer-candidatures.mjs` | liste des candidatures déclarées, pressenties et retirées (Wikipédia) → `data/declarations.json` (chaque jour) |
 | `scripts/candidats-initial.mjs` | fiches des candidats : biographie, carrière, résultats passés, photos Wikimedia Commons |
 | `scripts/institutions-initial.mjs` | organigramme du pouvoir (Constitution de 1958) |

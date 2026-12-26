@@ -497,12 +497,14 @@ const NETC={x:"#111827",instagram:"#E1306C",facebook:"#1877F2",tiktok:"#14B8A6",
 let CIT={per:"12m",met:0,sel:new Set(["Marine Le Pen","Jordan Bardella","Jean-Luc Mélenchon","Édouard Philippe","Bruno Retailleau","Raphaël Glucksmann"]),cand:"Jean-Luc Mélenchon",media:"BFMTV",bloc:"tous"};
 const svCol=n=>BLOCC[(SV.c.find(c=>c.n===n)||{}).b]||"#888";
 function renderCit(){
-  killCharts(Object.keys(CH).filter(k=>k.startsWith("cit")));
+  killCharts(Object.keys(CH).filter(k=>k.startsWith("cit")||k.startsWith("pm")));
   const box=document.getElementById("citBox");
-  if(!ERA.live){box.innerHTML=`<div class="block"><h2>Citations dans les médias</h2><p class="lede" style="margin:0">Ces données ne sont mesurées qu’à partir de janvier 2024 : cette rubrique n’existe que pour 2027.</p></div>`;return;}
+  if(!ERA.live){box.innerHTML=`<div class="block"><h2>Les candidats dans les médias</h2><p class="lede" style="margin:0">Les passages, les articles et les citations ne sont relevés que pour la campagne en cours : choisissez 2027 en haut de la page.</p></div>`;return;}
   const txt=cssVar("--muted"),grid=cssVar("--line"),ink=cssVar("--ink");
   box.innerHTML=`
+  <div id="medBox"></div>
   <div class="block updater" id="tonBox"></div>
+  <div class="block"><h2>Sur les réseaux sociaux des journalistes et des médias</h2><p class="lede" style="margin:0">Les cinq graphiques suivants comptent les publications de journalistes et de médias qui nomment chaque personnalité sur X, Instagram, Facebook, TikTok… Ce relevé s’arrête au <b>1er octobre 2026</b> : il n’est plus mis à jour, contrairement à ce qui précède.</p></div>
   <div class="block updater">
     <h2>1. Qui est le plus cité ?</h2>
     <p class="lede">Nombre de publications de journalistes et de médias politiques qui nomment chaque personnalité sur les réseaux sociaux. Choisissez la période, la mesure et le camp. Glissez le doigt sur une barre pour le détail.</p>
@@ -572,7 +574,7 @@ function renderCit(){
   CH.citMed=new Chart(document.getElementById("citMed"),{type:"bar",data:{labels:mr.map(r=>r.n),datasets:[{label:"Publications sur 12 mois",data:mr.map(r=>r.v),backgroundColor:mr.map(r=>BLOCC[r.b]),borderRadius:3}]},
     options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:it=>`${it.parsed.x} publications · ${BLOCN[mr[it.dataIndex].b]}`}}},
       scales:{x:{grid:{color:grid},ticks:{color:txt}},y:{grid:{display:false},ticks:{color:ink,font:{size:11}}}}}});
-  renderTonalite();
+  renderTonalite();renderMedias();
   // --- 5. une personnalité
   const sc=document.getElementById("citCand");[...SV.c].sort((a,b)=>b.ci["12m"][0]-a.ci["12m"][0]).forEach(c=>sc.add(new Option(c.n,c.n)));sc.value=CIT.cand;sc.onchange=()=>{CIT.cand=sc.value;renderCit();};
   const c=SV.c.find(x=>x.n===CIT.cand),y=c.ci["12m"],m30=c.ci["30j"]||[0,0,0],rank=[...SV.c].sort((a,b)=>b.ci["12m"][0]-a.ci["12m"][0]).findIndex(x=>x.n===c.n)+1;
@@ -585,6 +587,110 @@ function renderCit(){
     options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{color:txt,boxWidth:10}},tooltip:{callbacks:{label:it=>`${it.dataset.label} : ${it.parsed.x} publications`}}},
       scales:{x:{stacked:true,display:false},y:{stacked:true,display:false}}}});
 }
+/* ---- présence dans les médias : passages et articles (fichiers data/medias/, lus à l'ouverture de l'onglet) ---- */
+const GRISM="#8490A3";
+let MED={index:null,fiches:{},cle:null,type:"invité",ton:"tous",media:"",nP:8,nA:12,mes:"articles_30j",sel:null,erreur:false};
+const medCol=cle=>{const f=FICHES.find(x=>x.p===cle),c=f&&f.cand.find(x=>x[0]==="2027");return (c&&C27[c[1]]&&C27[c[1]].c)||"#6274C9";};
+async function lireMedias(f){const r=await fetch(`data/medias/${f}.json`,{cache:"no-cache"});if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
+const plur=(n,m)=>`${n.toLocaleString("fr-FR")} ${m}${n>1?"s":""}`;
+async function renderMedias(){
+  let box=document.getElementById("medBox");if(!box||TAB!=="citations")return;
+  if(!MED.index){
+    box.innerHTML=`<div class="block"><h2>Un candidat dans les médias</h2><p class="lede" style="margin:0">Chargement des passages et des articles…</p></div>`;
+    try{MED.index=await lireMedias("index");}catch(e){box=document.getElementById("medBox");if(box)box.innerHTML=`<div class="block"><h2>Un candidat dans les médias</h2><p class="lede" style="margin:0">Les passages et les articles n’ont pas pu être chargés. Rechargez la page pour réessayer.</p></div>`;return;}
+    box=document.getElementById("medBox");if(!box||TAB!=="citations")return;
+  }
+  const I=MED.index,parArt=[...I.candidats].sort((a,b)=>b.articles_30j-a.articles_30j);
+  if(!MED.cle)MED.cle=parArt[0].cle;if(!MED.sel)MED.sel=new Set(parArt.slice(0,5).map(c=>c.cle));
+  box.innerHTML=`
+  <div class="block updater">
+    <h2>Un candidat dans les médias</h2>
+    <p class="lede">Ses passages à la télévision, à la radio et en podcast, et les articles de presse dont le titre le nomme. Mis à jour chaque jour (relevé au ${frDate(I.fin)}).</p>
+    <label for="pmSel">Candidat</label><select id="pmSel">${[...I.candidats].sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).map(c=>`<option value="${esc(c.cle)}">${esc(c.nom)}</option>`).join("")}</select>
+    <div id="pmFiche"></div>
+  </div>
+  <div class="block updater">
+    <h2>Qui occupe le plus les médias ?</h2>
+    <p class="lede">Choisissez la mesure. Glissez le doigt sur une barre pour voir les deux chiffres.</p>
+    <div class="chips" id="pmMes"></div>
+    <div class="bars-box" style="height:${I.candidats.length*24+50}px"><canvas id="pmRank" aria-label="Classement des candidats dans les médias"></canvas></div>
+    <h3 class="pm-h">Articles par semaine</h3>
+    <p class="hint" style="margin:0 0 8px">Touchez des noms pour comparer jusqu’à 8 candidats. Seules les semaines complètes sont tracées.</p>
+    <div class="chips" id="pmChips"></div>
+    <div class="bars-box"><canvas id="pmWeek" aria-label="Articles par semaine et par candidat"></canvas></div>
+    <p class="hint">Comment c’est relevé : les articles viennent du projet GDELT, qui lit la presse en ligne en français tous les quarts d’heure (France, mais aussi Belgique, Suisse, Québec, Afrique), complété par les flux des journaux ; ils sont comptés depuis le ${frDate(I.debut)}, et une dépêche reprise sous le même titre ne compte qu’une fois. Les passages viennent des podcasts des émissions et des titres de presse du type « sur RTL, X affirme… » : une interview sans podcast ni article à ce titre peut donc manquer, le tri entre interviews et émissions à son sujet est automatique, et l’historique de ces dernières est incomplet. Ce n’est pas un temps de parole : celui-ci est relevé par l’Arcom, et l’INA mesure de son côté le temps de citation des candidats à l’antenne (<a href="https://data.ina.fr/cles-lecture/presidentielle-2027" target="_blank" rel="noopener">baromètre de l’INA</a>).</p>
+  </div>`;
+  const sel=document.getElementById("pmSel");sel.value=MED.cle;sel.onchange=()=>{Object.assign(MED,{cle:sel.value,nP:8,nA:12,media:"",ton:"tous"});ficheMedias();};
+  ficheMedias();comparerMedias();
+}
+function comparerMedias(){
+  const I=MED.index,txt=cssVar("--muted"),grid=cssVar("--line"),ink=cssVar("--ink"),MES=[["articles_30j","Articles sur 30 jours"],["invite_12m","Interviews sur 12 mois"]];
+  killCharts(["pmRank","pmWeek"]);
+  const mb=document.getElementById("pmMes");mb.innerHTML="";MES.forEach(([k,l])=>{const b=el("button",{class:"chip","aria-pressed":String(k===MED.mes)},l);b.onclick=()=>{MED.mes=k;comparerMedias();};mb.appendChild(b);});
+  const L=[...I.candidats].sort((a,b)=>b[MED.mes]-a[MED.mes]||b.articles_30j-a.articles_30j);
+  CH.pmRank=new Chart(document.getElementById("pmRank"),{type:"bar",data:{labels:L.map(c=>c.nom),datasets:[{label:MES.find(m=>m[0]===MED.mes)[1],data:L.map(c=>c[MED.mes]),backgroundColor:L.map(c=>medCol(c.cle)),borderRadius:4,maxBarThickness:18}]},
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
+      onClick:(e,els)=>{if(els.length){const s=document.getElementById("pmSel");s.value=L[els[0].index].cle;s.onchange();}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:it=>{const c=L[it.dataIndex];return [`${plur(c.articles_30j,"article")} sur 30 jours`,`${plur(c.invite_12m,"interview")} sur 12 mois, dont ${c.invite_30j} sur 30 jours`];}}}},
+      scales:{x:{beginAtZero:true,grid:{color:grid},ticks:{color:txt,precision:0,callback:v=>v.toLocaleString("fr-FR")}},y:{grid:{display:false},ticks:{color:ink,autoSkip:false,font:{size:11}}}}}});
+  const cb=document.getElementById("pmChips");cb.innerHTML="";[...I.candidats].sort((a,b)=>b.articles_30j-a.articles_30j).forEach(c=>{const b=el("button",{class:"chip","aria-pressed":String(MED.sel.has(c.cle))},`<i style="background:${medCol(c.cle)}"></i>${esc(c.nom)}`);
+    b.onclick=()=>{if(MED.sel.has(c.cle))MED.sel.delete(c.cle);else if(MED.sel.size<8)MED.sel.add(c.cle);comparerMedias();};cb.appendChild(b);});
+  const nb=I.semaines.filter(s=>Date.parse(I.fin)-Date.parse(s)>=6*864e5).length,labs=I.semaines.slice(0,nb).map(d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}));
+  CH.pmWeek=lineChart(document.getElementById("pmWeek"),labs,I.candidats.filter(c=>MED.sel.has(c.cle)).map(c=>({label:c.nom,data:c.articles_semaine.slice(0,nb),borderColor:medCol(c.cle),backgroundColor:medCol(c.cle),borderWidth:2,pointRadius:0,tension:.25})));
+  const o=CH.pmWeek.options;o.scales.y.beginAtZero=true;o.scales.y.ticks.callback=v=>v;o.plugins.tooltip.callbacks.title=its=>`Semaine du ${its[0].label}`;o.plugins.tooltip.callbacks.label=it=>`${it.dataset.label} : ${plur(it.parsed.y,"article")}`;CH.pmWeek.update("none");
+}
+async function ficheMedias(){
+  const cle=MED.cle,I=MED.index,c=I.candidats.find(x=>x.cle===cle);let z=document.getElementById("pmFiche");
+  if(!MED.fiches[cle]){
+    z.innerHTML=`<p class="hint">Chargement…</p>`;killCharts(["pmPass","pmArt"]);
+    try{MED.fiches[cle]=await lireMedias(cle);}catch(e){z=document.getElementById("pmFiche");if(z)z.innerHTML=`<p class="hint">Les données de ${esc(c.nom)} n’ont pas pu être chargées.</p>`;return;}
+    z=document.getElementById("pmFiche");if(!z||MED.cle!==cle)return;
+  }
+  const F=MED.fiches[cle],P=F.passages,A=F.articles,inv=P.filter(x=>x[5]==="invité"),suj=P.filter(x=>x[5]!=="invité");
+  const txt=cssVar("--muted"),grid=cssVar("--line"),k=(n,l)=>`<div><b>${n.toLocaleString("fr-FR")}</b><small>${l}</small></div>`;
+  killCharts(["pmPass","pmArt"]);
+  z.innerHTML=`<div class="pm-k">${k(c.invite_30j,`interview${c.invite_30j>1?"s":""} sur 30 jours`)}${k(c.invite_12m,`interview${c.invite_12m>1?"s":""} sur 12 mois`)}${k(c.articles_30j,`article${c.articles_30j>1?"s":""} sur 30 jours`)}${k(c.articles,`article${c.articles>1?"s":""} depuis le ${new Date(I.debut+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"}).replace(/^1 /,"1er ")}`)}</div>
+    <h3 class="pm-h">Ses interviews télé, radio et podcast, mois par mois</h3>
+    <div class="small-chart" style="height:220px"><canvas id="pmPass" aria-label="Interviews par mois"></canvas></div>
+    <p class="hint">Avant septembre 2026, seuls les podcasts des émissions sont lus ; depuis, les titres de presse les complètent (TF1, France 2, LCI…). Les mois plus anciens sont donc un peu sous-estimés.</p>
+    <div class="chips" id="pmType" style="margin-top:12px"></div><ul class="pm-l" id="pmPl"></ul>
+    <h3 class="pm-h">Les articles, semaine par semaine</h3>
+    <div class="small-chart"><canvas id="pmArt" aria-label="Articles par semaine selon leur ton"></canvas></div>
+    <div class="chips" id="pmTon" style="margin-top:12px"></div>
+    <label for="pmMedia">Journal ou site</label><select id="pmMedia"></select><ul class="pm-l" id="pmAl"></ul>`;
+  // passages par mois, sur les 24 derniers mois
+  const mois=[];{const d=new Date(I.fin.slice(0,7)+"-15T12:00:00");for(let i=23;i>=0;i--){const m=new Date(d);m.setMonth(d.getMonth()-i);mois.push(`${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,"0")}`);}}
+  const parMois=l=>{const n={};l.forEach(x=>{const m=x[0].slice(0,7);n[m]=(n[m]||0)+1;});return mois.map(m=>n[m]||0);};
+  const barres=(id,labels,datasets,unite)=>new Chart(document.getElementById(id),{type:"bar",data:{labels,datasets:datasets.map(d=>({borderColor:cssVar("--surface"),borderWidth:{top:1},borderRadius:3,maxBarThickness:22,...d}))},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:!!unite,position:"bottom",labels:{color:txt,boxWidth:10}},tooltip:{filter:it=>it.parsed.y>0,callbacks:{label:it=>`${it.dataset.label} : ${it.parsed.y}`,footer:its=>its.length&&unite?`Total : ${its.reduce((s,i)=>s+i.parsed.y,0)} ${unite}`:""}}},
+      scales:{x:{stacked:true,grid:{display:false},ticks:{color:txt,maxTicksLimit:8}},y:{stacked:true,beginAtZero:true,grid:{color:grid},ticks:{color:txt,precision:0}}}}});
+  CH.pmPass=barres("pmPass",mois.map(monthLab),[{label:"Interviews",data:parMois(inv),backgroundColor:cssVar("--accent")}]);
+  // articles par semaine selon leur ton
+  const sens=a=>a[4]==null?"inconnu":a[4]<=-2?"négatif":a[4]>=2?"positif":"neutre",iSem=d=>{let i=I.semaines.length-1;while(i>0&&I.semaines[i]>d)i--;return i;};
+  const parSem=s=>{const n=I.semaines.map(()=>0);A.forEach(a=>{if(sens(a)===s)n[iSem(a[0])]++;});return n;};
+  const TONS=[["positif","Ton positif",cssVar("--up")],["neutre","Ton neutre",GRISM],["négatif","Ton négatif",cssVar("--down")],["inconnu","Ton non mesuré",cssVar("--line")]].filter(([s])=>A.some(a=>sens(a)===s));
+  CH.pmArt=barres("pmArt",I.semaines.map(d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})),TONS.map(([s,l,co])=>({label:l,data:parSem(s),backgroundColor:co})),"articles");
+  CH.pmArt.options.plugins.tooltip.callbacks.title=its=>its.length?`Semaine du ${its[0].label}${its[0].dataIndex===I.semaines.length-1&&Date.parse(I.fin)-Date.parse(I.semaines[I.semaines.length-1])<6*864e5?" (en cours)":""}`:"";
+  // listes
+  const plus=(ul,reste,fn)=>{if(reste<=0)return;const li=el("li",{class:"pm-plus"}),b=el("button",{class:"chip",type:"button"},`Voir plus (${reste.toLocaleString("fr-FR")})`);b.onclick=fn;li.appendChild(b);ul.appendChild(li);};
+  const lien=(u,t)=>/^https?:/.test(u||"")?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
+  function listeP(){
+    if(!inv.length&&MED.type==="invité"&&suj.length)MED.type="sujet";
+    const tb=document.getElementById("pmType");tb.innerHTML="";[["invité",`Interviews (${inv.length})`],["sujet",`Émissions à son sujet (${suj.length})`]].forEach(([t,l])=>{const b=el("button",{class:"chip",type:"button","aria-pressed":String(t===MED.type)},l);b.onclick=()=>{MED.type=t;MED.nP=8;listeP();};tb.appendChild(b);});
+    const L=MED.type==="invité"?inv:suj,ul=document.getElementById("pmPl");
+    ul.innerHTML=L.slice(0,MED.nP).map(x=>`<li>${lien(x[4],x[3])}<small>${frDate(x[0])}${x[2]?` · <b>${esc(x[2])}</b>`:""}${x[1]&&x[1]!==x[2]?` · ${esc(x[1])}`:""}</small></li>`).join("")||"<li>Aucun passage relevé.</li>";
+    plus(ul,L.length-MED.nP,()=>{MED.nP+=20;listeP();});
+  }
+  const nbM={};A.forEach(a=>[a[2],...a[5]].forEach(m=>{nbM[m]=(nbM[m]||0)+1;}));
+  const sm=document.getElementById("pmMedia");sm.add(new Option(`Tous (${Object.keys(nbM).length})`,""));Object.keys(nbM).sort((a,b)=>nbM[b]-nbM[a]||a.localeCompare(b)).forEach(m=>sm.add(new Option(`${m} (${nbM[m]})`,m)));sm.value=nbM[MED.media]?MED.media:"";sm.onchange=()=>{MED.media=sm.value;MED.nA=12;listeA();};
+  function listeA(){
+    const tb=document.getElementById("pmTon");tb.innerHTML="";[["tous","Tous"],["positif","Ton positif"],["neutre","Ton neutre"],["négatif","Ton négatif"]].forEach(([t,l])=>{const n=t==="tous"?A.length:A.filter(a=>sens(a)===t).length,b=el("button",{class:"chip",type:"button","aria-pressed":String(t===MED.ton)},`${l} (${n.toLocaleString("fr-FR")})`);b.onclick=()=>{MED.ton=t;MED.nA=12;listeA();};tb.appendChild(b);});
+    const L=A.filter(a=>(MED.ton==="tous"||sens(a)===MED.ton)&&(!MED.media||a[2]===MED.media||a[5].includes(MED.media))),ul=document.getElementById("pmAl");
+    ul.innerHTML=L.slice(0,MED.nA).map(a=>`<li class="${{positif:"pm-pos","négatif":"pm-neg"}[sens(a)]||""}">${lien(a[3],a[1])}<small>${frDate(a[0])} · <b>${esc(a[2])}</b>${a[4]==null?"":` · ton ${a[4]>0?"+":""}${fmt(a[4])}`}${a[5].length?` · aussi dans ${a[5].slice(0,3).map(esc).join(", ")}${a[5].length>3?` et ${a[5].length-3} autre${a[5].length>4?"s":""}`:""}`:""}</small></li>`).join("")||"<li>Aucun article pour ce choix.</li>";
+    plus(ul,L.length-MED.nA,()=>{MED.nA+=30;listeA();});
+  }
+  listeP();listeA();
+}
 /* ---- tonalité de la presse (GDELT) ---- */
 let TONCUR=null;
 function renderTonalite(){
@@ -595,15 +701,15 @@ function renderTonalite(){
   if(!TONCUR||!T.some(t=>t.nom===TONCUR))TONCUR=[...T].sort((a,b)=>b.n-a.n)[0].nom;
   const p=x=>Math.round(x*1000)/10,deb=T[0].debut,fin=T[0].fin;
   box.innerHTML=`<h2>Positif ou négatif ? Le ton de la presse</h2>
-    <p class="lede">Pour chaque personnalité, les articles de presse en français des 30 derniers jours qui la citent (du ${frDate(deb)} au ${frDate(fin)}), classés selon leur ton : plutôt favorable, neutre ou plutôt défavorable. Classement du plus favorable au plus défavorable (part d’articles positifs moins part d’articles négatifs). Glissez le doigt sur une barre pour les chiffres.</p>
+    <p class="lede">Pour chaque personnalité, les articles de presse en français des 30 derniers jours dont le titre la nomme (du ${frDate(deb)} au ${frDate(fin)}), classés selon leur ton : plutôt favorable, neutre ou plutôt défavorable. Classement du plus favorable au plus défavorable (part d’articles positifs moins part d’articles négatifs). Glissez le doigt sur une barre pour les chiffres.</p>
     <div class="bars-box" style="height:${L.length*26+90}px"><canvas id="tonChart" aria-label="Tonalité des articles par personnalité"></canvas></div>
-    <p class="hint">Comment c’est mesuré : le projet GDELT lit chaque jour la presse en ligne mondiale et note le ton de chaque article de −10 à +10 d’après ses mots positifs et négatifs. Ici, un article est « négatif » à −2 ou moins, « positif » à +2 ou plus. C’est le ton de l’article entier, pas un avis sur la personne : un article qui la cite à propos d’un drame ou d’une polémique est négatif même s’il ne la critique pas. La presse étant en moyenne plutôt négative, comparez surtout les personnalités entre elles. Mis à jour chaque jour.</p>
+    <p class="hint">Comment c’est mesuré : le projet GDELT lit chaque jour la presse en ligne mondiale et note le ton de chaque article d’après ses mots positifs et négatifs (en général entre −10 et +10). Ici, un article est « négatif » à −2 ou moins, « positif » à +2 ou plus. C’est le ton de l’article entier, pas un avis sur la personne : un article qui la cite à propos d’un drame ou d’une polémique est négatif même s’il ne la critique pas. La presse étant en moyenne plutôt négative, comparez surtout les personnalités entre elles. Mis à jour chaque jour.</p>
     <label for="tonSel">Voir les articles sur</label><select id="tonSel">${[...T].sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).map(t=>`<option>${esc(t.nom)}</option>`).join("")}</select>
     <p class="hint" id="tonTxt" style="margin:8px 0 0"></p><div class="tex" id="tonEx"></div>`;
   const sel=document.getElementById("tonSel");sel.value=TONCUR;sel.onchange=()=>{TONCUR=sel.value;exemples();};
   function exemples(){
     const t=T.find(x=>x.nom===TONCUR),neg=t.ex.filter(e=>e.sens==="négatif"),pos=t.ex.filter(e=>e.sens==="positif");
-    document.getElementById("tonTxt").innerHTML=`<b>${esc(t.nom)}</b> : ${t.n.toLocaleString("fr-FR")} articles, dont ${fmt(p(t.pos/t.n))} % positifs, ${fmt(p(t.neu/t.n))} % neutres et ${fmt(p(t.neg/t.n))} % négatifs ; ton moyen ${t.ton>0?"+":""}${fmt(t.ton)}. Exemples parmi les articles les plus marqués (titres tels que GDELT les relève, parfois sans apostrophes) :`;
+    document.getElementById("tonTxt").innerHTML=`<b>${esc(t.nom)}</b> : ${t.n.toLocaleString("fr-FR")} articles, dont ${fmt(p(t.pos/t.n))} % positifs, ${fmt(p(t.neu/t.n))} % neutres et ${fmt(p(t.neg/t.n))} % négatifs ; ton moyen ${t.ton>0?"+":""}${fmt(t.ton)}. Exemples parmi les articles les plus marqués :`;
     const li=e=>`<li>${e.lien?`<a href="${esc(e.lien)}" target="_blank" rel="noopener">${esc(e.titre)}</a>`:esc(e.titre)}<small>${esc(e.media)} · ton ${e.ton>0?"+":""}${fmt(e.ton)}</small></li>`;
     document.getElementById("tonEx").innerHTML=`<div class="tneg"><h3>Plutôt négatifs</h3><ul>${neg.map(li).join("")||'<li>Aucun article nettement négatif.</li>'}</ul></div><div class="tpos"><h3>Plutôt positifs</h3><ul>${pos.map(li).join("")||'<li>Aucun article nettement positif.</li>'}</ul></div>`;
   }
@@ -953,6 +1059,7 @@ function setEra(y,fromLoad){
 document.querySelectorAll(".timewarp button").forEach(b=>b.onclick=()=>{setEra(b.dataset.y);});
 const TABS=[...document.querySelectorAll('[role="tab"]')];
 function showTab(id,push){closeTip();TAB=id;TABS.forEach(b=>{const on=b.getAttribute("aria-controls")===id;b.setAttribute("aria-selected",on);document.getElementById(b.getAttribute("aria-controls")).classList.toggle("on",on);});
+  if(id==="citations"&&ERA.live&&!CH.pmRank)renderMedias();
   Object.values(CH).forEach(c=>c.resize());if(push){updHash();window.scrollTo({top:0});}}
 TABS.forEach(b=>b.onclick=()=>showTab(b.getAttribute("aria-controls"),true));
 /* ================= Démarrage ================= */
