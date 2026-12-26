@@ -1,5 +1,5 @@
 // Affaires judiciaires des candidats aux présidentielles et de leurs partis (onglet « justice »).
-// Situation au 27 octobre 2026. Ne figurent que des décisions de justice et des procédures ouvertes par
+// Situation au 26 décembre 2026. Ne figurent que des décisions de justice et des procédures ouvertes par
 // la justice (enquête du parquet, information judiciaire, mise en examen) ; une simple plainte sans suite
 // connue n'est pas retenue, sauf quand elle a déclenché une enquête. Toute personne non condamnée
 // définitivement est présumée innocente.
@@ -24,12 +24,12 @@ const W_MELENCHON = "https://fr.wikipedia.org/wiki/Jean-Luc_M%C3%A9lenchon#Affai
 // [id, candidats, type, nom, affaire, infraction, statut, date, peine, ferme, sursis, amende, inéligibilité, sommes, détail des sommes, résumé, source, lien]
 const A = [
   ["lepen-assistants-ue", LE_PEN, "personne", "Marine Le Pen", "Assistants parlementaires du FN au Parlement européen", "Détournement de fonds publics",
-    "non_definitive", "2026-07-07", "Cour d’appel de Paris : 3 ans de prison dont 1 an ferme sous bracelet électronique, 100 000 € d’amende, 45 mois d’inéligibilité dont 30 avec sursis. Pourvoi en cassation : décision attendue avant le premier tour de 2027.",
+    "non_definitive", "2026-07-07", "Cour d’appel de Paris : 3 ans de prison dont 1 an ferme sous bracelet électronique, 100 000 € d’amende, 45 mois d’inéligibilité dont 30 avec sursis. Pourvoi en cassation examiné le 4 mars 2027, décision attendue début avril, juste avant le premier tour.",
     12, 24, 100000, 45, 330000, "Environ 330 000 € remboursés au Parlement européen en 2023 pour deux emplois d’assistants (Catherine Griset, Thierry Légier).",
-    "Mise en examen en 2017. Condamnée en première instance le 31 mars 2025 (4 ans dont 2 ferme, 100 000 €, 5 ans d’inéligibilité avec exécution provisoire). La cour d’appel confirme la culpabilité et allège la peine ; les 15 mois d’inéligibilité ferme sont considérés comme déjà exécutés.",
-    "Wikipédia ; Le Club des juristes ; communiqué de la cour d’appel de Paris (7 juillet 2026)", "https://www.leclubdesjuristes.com/justice/affaire-des-assistants-parlementaires-du-fn-coup-darret-a-la-candidature-de-marine-le-pen-16827/"],
+    "Mise en examen en 2017. Condamnée en première instance le 31 mars 2025 (4 ans dont 2 ferme, 100 000 €, 5 ans d’inéligibilité avec exécution provisoire). La cour d’appel confirme la culpabilité et allège la peine ; les 15 mois d’inéligibilité ferme sont considérés comme déjà exécutés. Le 16 décembre 2026, la Cour de cassation refuse de transmettre ses questions prioritaires de constitutionnalité au Conseil constitutionnel.",
+    "Wikipédia ; Le Club des juristes ; communiqué de la cour d’appel de Paris (7 juillet 2026) ; LCP (16 décembre 2026)", "https://www.leclubdesjuristes.com/justice/affaire-des-assistants-parlementaires-du-fn-coup-darret-a-la-candidature-de-marine-le-pen-16827/"],
   ["rn-assistants-ue", LE_PEN, "parti", "Rassemblement national (ex-Front national)", "Assistants parlementaires du FN au Parlement européen", "Complicité de détournement de fonds publics et recel (personne morale)",
-    "non_definitive", "2026-07-07", "Cour d’appel de Paris : 2 M€ d’amende dont 1 M€ avec sursis, et confiscation de 1 M€ saisi pendant l’enquête. Pourvoi en cassation.",
+    "non_definitive", "2026-07-07", "Cour d’appel de Paris : 2 M€ d’amende dont 1 M€ avec sursis, et confiscation de 1 M€ saisi pendant l’enquête. Pourvoi en cassation examiné le 4 mars 2027.",
     null, null, 1000000, null, 1000000, "1 M€ saisi en 2018 sur l’aide publique au parti, confisqué.",
     "Le tribunal a estimé le préjudice à 2,9 M€ (4,98 M€ selon le Parlement européen). Vingt-quatre personnes ont été condamnées en première instance, dont neuf eurodéputés et douze assistants.",
     "Wikipédia (récapitulatif des peines prononcées en appel)", W_FN],
@@ -91,7 +91,9 @@ const A = [
   ["zemmour-obono", ZEMMOUR, "personne", "Éric Zemmour", "Propos visant la députée Danièle Obono (2020)", "Complicité de diffamation publique",
     "definitive", "2026-06-01", "1 000 € d’amende avec sursis ; confirmée en appel (2025) puis par la Cour de cassation.", null, null, null, null, 1000, "1 000 € de dommages et intérêts.", "", "Wikipédia", W_ZEMMOUR],
   ["zemmour-petain", ZEMMOUR, "personne", "Éric Zemmour", "Propos sur Pétain et les Juifs français (2019)", "Contestation de crime contre l’humanité",
-    "non_definitive", "2025-04-02", "10 000 € d’amende (cour d’appel, après deux relaxes et une cassation) ; pourvoi en cassation en cours.", null, null, 10000, null, 6005, "1 € de dommages et intérêts et 1 200 € de frais à chacune des cinq associations.", "", "Wikipédia", W_ZEMMOUR],
+    "definitive", "2026-11-24", "10 000 € d’amende (cour d’appel, 2025, après deux relaxes et une cassation) ; pourvoi rejeté le 24 novembre 2026.", null, null, 10000, null, 13505, "1 € de dommages et intérêts et 1 200 € de frais à chacune des cinq associations, puis 7 500 € de frais en cassation.", "", "Le Club des juristes (25 novembre 2026) ; Wikipédia", "https://www.leclubdesjuristes.com/en-bref/condamnation-deric-zemmour-pour-contestation-de-crime-contre-lhumanite-18651/"],
+  ["zemmour-prets", ZEMMOUR, "personne", "Éric Zemmour", "Prêts de particuliers à Reconquête (2021-2023)", "Soupçons d’acceptation par un parti de prêts consentis à titre habituel par une personne physique",
+    "en_cours", "2026-11-27", "", null, null, null, null, null, "", "Information judiciaire ouverte en janvier 2025 après un signalement de la CNCCFP. Interrogé par un juge d’instruction le 27 novembre 2026, il est placé sous le statut de témoin assisté, sans mise en examen. Il conteste toute infraction.", "France 24 / AFP (27 novembre 2026)", "https://www.france24.com/fr/info-en-continu/20261127-pr%C3%AAts-consentis-au-parti-reconqu%C3%AAte-%C3%A9ric-zemmour-plac%C3%A9-sous-le-statut-de-t%C3%A9moin-assist%C3%A9"],
   ["zemmour-crepol", ZEMMOUR, "personne", "Éric Zemmour", "Propos après la mort de Thomas à Crépol (2023)", "Injure raciale",
     "non_definitive", "2025-03-26", "9 000 € d’amende (tribunal correctionnel de Paris, première instance).", null, null, 9000, null, null, "", "", "Wikipédia", W_ZEMMOUR],
   ["zemmour-clip-2021", ZEMMOUR, "personne", "Éric Zemmour et Reconquête", "Extraits de films dans le clip d’annonce de candidature (2021)", "Contrefaçon de droits d’auteur",
@@ -102,8 +104,8 @@ const A = [
     "en_cours", "2024-05-01", "", null, null, null, null, null, "", "Renvoyé devant la 17e chambre du tribunal de Paris en mai 2024.", "Wikipédia", W_ZEMMOUR],
   ["zemmour-sms", ZEMMOUR, "personne", "Éric Zemmour", "SMS de campagne envoyés à des Français identifiés comme juifs (2022)", "Enquête sur un traitement de données sensibles",
     "en_cours", "2022-04-12", "", null, null, null, null, null, "", "Enquête préliminaire du parquet de Paris ouverte en avril 2022 après une plainte de l’UEJF et de J’accuse ; la CNIL a aussi enquêté.", "Wikipédia", W_ZEMMOUR],
-  ["zemmour-relaxes", ZEMMOUR, "personne", "Éric Zemmour", "Plusieurs poursuites pour ses propos (2014-2022)", "Provocation à la haine, injure, diffamation",
-    "relaxe", "2025-07-01", "Relaxé notamment pour une chronique sur RTL (2016), une interview au Corriere della Sera (2018), des propos sur les personnes homosexuelles (appel, 2024), des villes comparées à l’Afghanistan (2024, confirmée en appel en 2025) et des propos sur l’immigration et la délinquance (2025).",
+  ["zemmour-relaxes", ZEMMOUR, "personne", "Éric Zemmour", "Plusieurs poursuites pour ses propos (depuis 2014)", "Provocation à la haine, injure, diffamation",
+    "relaxe", "2026-06-01", "Relaxé notamment pour une chronique sur RTL (2016), une interview au Corriere della Sera (2018), des propos sur les personnes homosexuelles (appel, 2024), des villes comparées à l’Afghanistan (2024, confirmée en appel en 2025), des propos sur l’immigration et la délinquance (2025), sur la déportation des homosexuels (2025, confirmée en juin 2026) et pour la diffamation d’une enseignante de Valenciennes (juin 2026, elle annonce faire appel).",
     null, null, null, null, null, "", "", "Wikipédia", W_ZEMMOUR],
   ["reconquete-cnil", ZEMMOUR, "parti", "Reconquête", "Collecte d’adresses électroniques (2021-2022)", "Manquements au règlement sur les données personnelles",
     "civile", "2024-01-25", "Amende de 20 000 € infligée par la CNIL.", null, null, 20000, null, null, "", "Reconquête est aussi condamné avec Éric Zemmour pour le clip de candidature (165 000 €).",
@@ -124,7 +126,7 @@ const A = [
   ["roussel-assistant", "2022:roussel;2027:roussel", "personne", "Fabien Roussel", "Emploi d’attaché parlementaire (2009-2014)", "Soupçons de détournement de fonds publics (emploi fictif)",
     "en_cours", "2022-03-11", "", null, null, null, null, null, "", "Enquête préliminaire du parquet national financier ouverte en mars 2022 ; auditionné librement en août 2022. Il conteste. Aucune poursuite annoncée à ce jour.", "Le JDD ; Europe 1", "https://www.lejdd.fr/Politique/emploi-fictif-a-lassemblee-le-chef-du-parti-communiste-fabien-roussel-a-ete-auditionne-fin-aout-4133792"],
 
-  ["asselineau-plaintes", "2017:asselineau", "personne", "François Asselineau", "Plaintes d’anciens collaborateurs (2020)", "Harcèlement moral et sexuel, agressions sexuelles (accusations)",
+  ["asselineau-plaintes", "2017:asselineau;2027:asselineau", "personne", "François Asselineau", "Plaintes d’anciens collaborateurs (2020)", "Harcèlement moral et sexuel, agressions sexuelles (accusations)",
     "en_cours", "2026-04-01", "", null, null, null, null, null, "", "Mis en examen en février 2021 ; non-lieu en décembre 2024, infirmé par la cour d’appel de Paris en avril 2026 : renvoyé devant le tribunal. Il conteste les faits.", "Wikipédia", "https://fr.wikipedia.org/wiki/Fran%C3%A7ois_Asselineau"],
 
   ["cheminade-comptes-1995", "2017:cheminade", "personne", "Jacques Cheminade", "Comptes de la campagne présidentielle de 1995", "Comptes de campagne rejetés par le Conseil constitutionnel",
@@ -137,6 +139,11 @@ const A = [
 
   ["philippe-covid", "2027:philippe", "personne", "Édouard Philippe", "Gestion de l’épidémie de Covid-19 (Cour de justice de la République)", "Abstention de combattre un sinistre",
     "non_lieu", "2025-07-07", "", null, null, null, null, null, "", "Témoin assisté depuis 2022 ; non-lieu prononcé le 7 juillet 2025, comme pour Agnès Buzyn et Olivier Véran.", "Le Club des juristes", "https://www.leclubdesjuristes.com/en-bref/gestion-du-covid-19-la-cjr-prononce-un-non-lieu-a-lencontre-de-edouard-philippe-agnes-buzyn-et-olivier-veran-11443/"],
+  ["philippe-havre", "2027:philippe", "personne", "Édouard Philippe", "Gestion de la Cité numérique du Havre", "Soupçons de détournement de fonds publics, favoritisme et harcèlement moral",
+    "en_cours", "2026-10-29", "", null, null, null, null, null, "", "Enquête préliminaire du parquet national financier, perquisitions en avril 2024, puis information judiciaire ouverte en mai 2026 après la plainte d’une ancienne directrice générale adjointe, reconnue lanceuse d’alerte. Entendu le 29 octobre 2026, il est placé sous le statut de témoin assisté, sans mise en examen. Il conteste les accusations.", "Le Club des juristes (30 octobre 2026)", "https://www.leclubdesjuristes.com/en-bref/placement-dedouard-philippe-sous-le-statut-de-temoin-assiste-dans-une-enquete-pour-detournement-de-fonds-publics-18148/"],
+
+  ["villepin-statuettes", "2027:villepin", "personne", "Dominique de Villepin", "Statuettes de Napoléon reçues quand il était ministre des Affaires étrangères (2002-2004)", "Enquête pour recel de détournement de fonds publics et détournement de biens publics",
+    "classee", "2026-12-04", "", null, null, null, null, null, "", "Enquête du parquet national financier ouverte en mai 2026, classée sans suite le 4 décembre 2026 : infractions insuffisamment caractérisées et faits prescrits. Il avait reconnu « une erreur » et rendu les statuettes en mai.", "Sud Radio / AFP (4 décembre 2026)", "https://www.sudradio.fr/societe/affaire-des-statuettes-lenquete-visant-dominique-de-villepin-classee-sans-suite"],
 ];
 
 export const LIGNES_JUSTICE = A;

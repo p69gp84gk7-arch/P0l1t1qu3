@@ -54,12 +54,22 @@ const C27_CHANGES = { rn: { n: "Le Pen", s: undefined } };
 const c27Attendus = (C) => Object.fromEntries(Object.entries(plain(C)).map(([k, v]) => [k, plain({ ...v, ...(C27_CHANGES[k] || {}) })]));
 const c27Origine = (C) => Object.fromEntries(Object.entries(plain(C)).filter(([k]) => k in ORIG.C27));
 
+test("date du premier tour de 2027 : un dimanche, 20 à 35 jours avant la fin du mandat (article 7 de la Constitution)", () => {
+  const vote = new Date(M.VOTE["2027"] + "T12:00:00Z"), jours = (Date.UTC(2027, 4, 13, 12) - vote) / 864e5;
+  assert.equal(vote.getUTCDay(), 0);
+  assert.ok(jours >= 20 && jours <= 35, M.VOTE["2027"]);
+});
+
 test("candidats, élections et résultats", () => {
   assert.deepEqual(c27Origine(M.C27), c27Attendus(ORIG.C27));
   for (const k of ["lagarde", "polony", "riner", "ruffin"]) assert.ok(M.C27[k], k);
   for (const y of ["2017", "2022", "2027"]) {
     const a = M.ERAS[y], b = ORIG.ERAS[y];
-    for (const k of ["title", "start", "end", "live", "note", "take"]) assert.equal(a[k] ?? false, b[k] ?? false, `${y}.${k}`);
+    for (const k of ["title", "start", "end", "live", "note", "take"]) {
+      // la note de l'élection en cours suit l'actualité (parrainages, pourvoi en cassation…)
+      if (k === "note" && a.live) assert.ok(a.note.length > 100, `${y}.note`);
+      else assert.equal(a[k] ?? false, b[k] ?? false, `${y}.${k}`);
+    }
     assert.deepEqual([...a.visible].sort(), [...b.visible].sort());
     if (y === "2027") assert.deepEqual(c27Origine(a.C), c27Attendus(b.C));
     else assert.deepEqual(plain(a.C), plain(b.C));

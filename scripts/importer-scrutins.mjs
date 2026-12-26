@@ -53,8 +53,12 @@ export function titreCourt(objet) {
  *  sur le vote de … de M. le Premier ministre ») ; à défaut, l'objet du vote. */
 export function titreCensure(objet, dossier) {
   const d = sansEspaces(dossier).replace(/\s+de M(?:me|\.)? (?:le|la) Premi(?:er|ère) ministre\.?$/i, "");
-  const m = d.match(/^Engagement de la responsabilité du Gouvernement sur (?:le vote,? (?:en [^,]+, )?)?(?:de |du |des |d['’])?(.*)$/i);
-  if (m && m[1]) return "Motion de censure contre le 49.3 sur " + m[1].replace(/^(la|le|les) /i, (x) => x.toLowerCase());
+  // « sur le vote, en nouvelle lecture, de la première partie… », « sur le vote en lecture définitive du projet… »
+  const m = d.match(/^Engagement de la responsabilité du Gouvernement sur (?:le vote,? ?)?(?:en ([^,]*?lecture(?: définitive)?),? )?(.*)$/i);
+  if (m && m[2]) {
+    const texte = m[2].replace(/^du /i, "le ").replace(/^des /i, "les ").replace(/^(?:de |d['’])/i, "").replace(/^(la|le|les) /i, (x) => x.toLowerCase());
+    return "Motion de censure contre le 49.3 sur " + texte + (/définitive/i.test(m[1] || "") ? " (lecture définitive)" : "");
+  }
   if (d && !/^(Motion de censure|Déclaration)/i.test(d)) return "Motion de censure : " + d;
   // sans texte nommé : le type de motion, d'après l'article de la Constitution cité dans l'objet
   if (/49, alinéa 3/i.test(objet)) return "Motion de censure contre un 49.3";
