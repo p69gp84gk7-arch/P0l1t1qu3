@@ -19,7 +19,7 @@ async function chargerJSON(url, delai) {
 
 // Fichiers mis à jour chaque jour sur GitHub et recopiés dans le Sheet par le script : on prend la version la plus
 // récente des deux (utile tant que le script du Sheet n'a pas été mis à jour).
-const DONNEES_QUOTIDIENNES = ["data/scrutins.json", "data/tonalite.json", "data/declarations.json"];
+const DONNEES_QUOTIDIENNES = ["data/scrutins.json", "data/medias/tonalite.json", "data/declarations.json"];
 
 async function completerDonnees(json) {
   const P = Object.fromEntries(lignes(json.onglets, "parametres").map((r) => [txt(r.cle), txt(r.valeur)]));
