@@ -1,6 +1,6 @@
 // Financement des campagnes présidentielles (onglet « financement »).
 // 2017 et 2022 : comptes arrêtés par la CNCCFP (montants « retenus par la Commission » dans ses décisions
-// publiées au Journal officiel). 2027 : pas encore de compte (publication au plus tard le 2 août 2027) ;
+// publiées au Journal officiel). 2027 : pas encore de compte (dépôt au plus tard le 25 juin 2027, publication dans le mois qui suit) ;
 // les lignes décrivent les ressources connues des partis.
 //
 // Recettes du compte = apport personnel du candidat (le plus souvent un emprunt) + versements définitifs des

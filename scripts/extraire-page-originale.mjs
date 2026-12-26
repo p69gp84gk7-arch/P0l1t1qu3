@@ -48,8 +48,9 @@ tab("elections", ["election", "titre", "sous_titre", "debut", "fin", "date_vote"
 const PARTICIPATION_T1 = { 2017: [47582183, 37003728], 2022: [48747876, 35923707] };
 for (const y of YEARS) {
   const E = D.ERAS[y], R = E.results;
-  const sub = y === "2027" ? "Premier tour le 18 avril 2027, second tour le 2 mai." : E.sub;
-  add("elections", [y, E.title, sub, E.start, E.end, D.VOTE[y], yn(E.live), E.note, E.take,
+  const sub = y === "2027" ? "Premier tour le 11 avril 2027, second tour le 25 avril (dates avancées d’une semaine par l’Élysée le 23 décembre 2026)." : E.sub;
+  const vote = y === "2027" ? "2027-04-11" : D.VOTE[y];
+  add("elections", [y, E.title, sub, E.start, E.end, vote, yn(E.live), E.note, E.take,
     R ? R.r2.d : null, R ? R.r2.a : null, R ? R.r2.b : null, R ? R.r2.va : null, R ? R.r2.vb : null, D.AGE[y].src,
     ...(PARTICIPATION_T1[y] || [null, null])]);
 }

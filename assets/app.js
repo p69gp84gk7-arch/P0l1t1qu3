@@ -838,7 +838,7 @@ function renderFinance(){
         ${f.com?`<div class="dt">${esc(f.com)}</div>`:""}
         <div class="dt">Source : ${f.lien?`<a href="${esc(f.lien)}" target="_blank" rel="noopener">${esc(f.src)}</a>`:esc(f.src)}</div></article>`;}).join("")}</div>`;
   }else{
-    h+=`<p class="lede">La période de financement de la campagne de 2027 est ouverte depuis le 1er avril 2026. Les comptes des candidats seront publiés au plus tard le 2 août 2027, puis vérifiés par la CNCCFP. En attendant, voici ce que l’on sait des moyens des partis qui soutiennent les principaux prétendants.</p>`;
+    h+=`<p class="lede">La période de financement de la campagne de 2027 est ouverte depuis le 1er avril 2026. Les candidats devront déposer leurs comptes au plus tard le 25 juin 2027 (onzième vendredi après le premier tour) ; ils seront publiés dans le mois qui suit, puis vérifiés par la CNCCFP. En attendant, voici ce que l’on sait des moyens des partis qui soutiennent les principaux prétendants.</p>`;
     h+=`<div class="jlist">${L.map(f=>`<article class="jc"><div class="jh"><i style="background:${coul(f.cle)}"></i><h3>${esc(f.nom)}</h3></div><div class="dt">${esc(f.parti)}</div>
       <p style="margin:.3rem 0">${esc(f.com)}</p><div class="dt">Source : ${f.lien?`<a href="${esc(f.lien)}" target="_blank" rel="noopener">${esc(f.src)}</a>`:esc(f.src)}</div></article>`).join("")||'<p class="dt">Aucune donnée pour l’instant.</p>'}</div>`;
   }
@@ -903,7 +903,7 @@ function renderDeclarations(L){
   const date=d=>!d?"–":d.length===10?frDate(d):d.length===7?new Date(d+"-15T12:00:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"}):d;
   const nb=s=>DECLARATIONS.filter(d=>d.statut===s).length;
   box.innerHTML=`<h2>Tous les candidats</h2>
-    <p class="lede">${nb("déclaré")} candidats déclarés et ${nb("pressenti")} personnalités pressenties, d’après Wikipédia (liste mise à jour chaque jour). Pour se présenter, il faudra réunir 500 parrainages d’élus, validés par le Conseil constitutionnel, qui publiera la liste officielle en mars 2027. Les noms soulignés ont une fiche ci-dessus et sont testés dans les sondages.</p>
+    <p class="lede">${nb("déclaré")} candidats déclarés et ${nb("pressenti")} personnalités pressenties, d’après Wikipédia (liste mise à jour chaque jour). Pour se présenter, il faudra réunir 500 parrainages d’élus au plus tard le 5 mars 2027 ; le Conseil constitutionnel les vérifie et publiera la liste officielle quelques jours plus tard. Les noms soulignés ont une fiche ci-dessus et sont testés dans les sondages.</p>
     ${groupes.filter(([s])=>nb(s)).map(([s,titre])=>`<h3 style="font-size:1rem;margin:14px 0 4px">${titre}</h3>
       <div class="scroll"><table><thead><tr><th>Nom</th><th>Parti ou soutien</th><th>${s==="retiré"?"Retrait":"Annonce"}</th></tr></thead><tbody>${DECLARATIONS.filter(d=>d.statut===s)
         .sort((a,b)=>s==="pressenti"?a.nom.localeCompare(b.nom,"fr"):(b.date||"").localeCompare(a.date||""))

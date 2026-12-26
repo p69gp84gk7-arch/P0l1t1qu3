@@ -151,6 +151,9 @@ test("scrutins : une motion de censure dit sur quel texte porte le 49.3", () => 
   assert.equal(titreCensure("la motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par M. Boris Vallaud et 59 députés.",
     "Engagement de la responsabilité du Gouvernement sur le vote, en nouvelle lecture, de la première partie du projet de loi de financement de la sécurité sociale pour 2027 de M. le Premier ministre"),
     "Motion de censure contre le 49.3 sur la première partie du projet de loi de financement de la sécurité sociale pour 2027");
+  const def = "Motion de censure contre le 49.3 sur le projet de loi de finances pour 2027 (lecture définitive)";
+  for (const vote of ["le vote en lecture définitive du", "le vote, en lecture définitive, du", "en lecture définitive du"])
+    assert.equal(titreCensure("", `Engagement de la responsabilité du Gouvernement sur ${vote} projet de loi de finances pour 2027 de M. le Premier ministre`), def);
   // motion « spontanée » (article 49, alinéa 2) : pas de texte, on garde l'objet
   assert.equal(titreCensure("la motion de censure déposée en application de l'article 49, alinéa 2, de la Constitution par Mme X.", ""), "Motion de censure spontanée (article 49.2)");
   assert.equal(titreCensure("la motion de censure déposée en application de l'article 49, alinéa 3, de la Constitution par Mme X.", null), "Motion de censure contre un 49.3");

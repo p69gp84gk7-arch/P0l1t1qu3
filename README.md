@@ -106,10 +106,10 @@ Sur téléphone, « Ajouter à l’écran d’accueil » installe l’applicatio
   **Sondages > Vérifier les déclarations de patrimoine (HATVP)**. Suspendre : `parametres > maj_patrimoine = non`.
   La colonne `fortune_estimee` (estimation publiée par la presse d’une fortune absente de la déclaration) se remplit à la main.
 - **Affaires judiciaires** (onglet `justice`, une ligne par affaire) : mise à jour à la main quand une décision tombe
-  (par exemple l’arrêt de la Cour de cassation attendu pour Marine Le Pen avant le premier tour de 2027) : changer
+  (par exemple l’arrêt de la Cour de cassation attendu pour Marine Le Pen début avril 2027, après l’audience du 4 mars) : changer
   `statut`, `date`, `peine` et les montants. Ne retenir que des décisions et des procédures ouvertes par la justice.
 - **Financement des campagnes** (onglet `financement`) : comptes 2017 et 2022 arrêtés par la CNCCFP. Pour 2027,
-  les comptes seront publiés au plus tard le 2 août 2027 : remplacer alors les lignes 2027 par les montants retenus
+  les comptes sont à déposer au plus tard le 25 juin 2027 et publiés dans le mois qui suit : remplacer alors les lignes 2027 par les montants retenus
   par la Commission (mêmes colonnes que 2022).
 - **Votes de l’Assemblée** (onglets `scrutins` et `scrutins_groupes`) et **ton de la presse** (onglets `tonalite`
   et `tonalite_articles`) : rien à faire. La tâche GitHub « Données quotidiennes » tourne chaque matin (onglet
